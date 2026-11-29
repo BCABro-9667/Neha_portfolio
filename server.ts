@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
@@ -19,6 +20,11 @@ import {
   slugifyTitle,
   validateContactForm,
 } from './src/utils/portfolio.ts';
+import {
+  getRouteMeta,
+  injectMetaTags,
+  resolveRequestOrigin,
+} from './src/utils/seo.ts';
 import {
   hashPasscode,
   isEnvPasscodeConfigured,
@@ -633,7 +639,36 @@ async function createApp() {
     res.json({ ok: true });
   });
 
-  // Dev vs Production SPA Serving
+  const buildHtmlWithMeta = async (req: express.Request, baseHtml: string): Promise<string> => {
+    const origin = resolveRequestOrigin({
+      appUrl: process.env.APP_URL,
+      forwardedProto: req.headers['x-forwarded-proto'] as string | undefined,
+      forwardedHost: req.headers['x-forwarded-host'] as string | undefined,
+      host: req.get('host'),
+      protocol: req.protocol,
+    });
+    const [projects, blogPosts] = await Promise.all([
+      portfolioStore.listProjects().catch(() => []),
+      portfolioStore.listBlogPosts().catch(() => []),
+    ]);
+    const meta = getRouteMeta(req.path, origin, projects, blogPosts);
+    return injectMetaTags(baseHtml, meta);
+  };
+
+  const isHtmlPageRequest = (reqPath: string): boolean => {
+    if (
+      reqPath.startsWith('/api/') ||
+      reqPath.startsWith('/@') ||
+      reqPath.startsWith('/src/') ||
+      reqPath.startsWith('/node_modules/') ||
+      reqPath.startsWith('/assets/')
+    ) {
+      return false;
+    }
+    return !/\.[a-zA-Z0-9]+$/.test(reqPath);
+  };
+
+  // Dev vs Production SPA Serving with Dynamic Per-Route OG/Twitter Metadata
   const isProduction = process.env.NODE_ENV === 'production';
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
@@ -641,12 +676,38 @@ async function createApp() {
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
+    app.get('*', async (req, res, next) => {
+      if (!isHtmlPageRequest(req.path)) {
+        next();
+        return;
+      }
+      try {
+        const rawHtml = await fs.readFile(path.resolve(__dirname, 'index.html'), 'utf-8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+        const finalHtml = await buildHtmlWithMeta(req, transformed);
+        res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(finalHtml);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    const distTemplate = await fs.readFile(path.join(distDir, 'index.html'), 'utf-8');
+    app.use(express.static(distDir, { index: false }));
+    app.get('*', async (req, res, next) => {
+      if (!isHtmlPageRequest(req.path)) {
+        next();
+        return;
+      }
+      try {
+        const finalHtml = await buildHtmlWithMeta(req, distTemplate);
+        res.status(200).set({ 'Content-Type': 'text/html; charset=utf-8' }).end(finalHtml);
+      } catch (err) {
+        next(err);
+      }
     });
   }
 

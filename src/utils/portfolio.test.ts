@@ -14,6 +14,12 @@ import {
   sortAcademicJourney,
   validateContactForm,
 } from './portfolio.ts';
+import {
+  getRouteMeta,
+  injectMetaTags,
+  NEHA_SHARE_IMAGE_PATH,
+  resolveRequestOrigin,
+} from './seo.ts';
 import { ACADEMIC_JOURNEY, BLOG_POSTS, PROJECTS } from '../data/portfolioData.ts';
 
 test('filterProjects returns all 12 projects for All and narrows by category', () => {
@@ -119,3 +125,72 @@ test('clampBeforeAfter, slugifyTitle, and formatPhoneDisplay behave deterministi
   assert.equal(slugifyTitle('  Brand & Print 2026! '), 'brand-print-2026');
   assert.equal(formatPhoneDisplay('+91', '90532 79706'), '+91 90532 79706');
 });
+
+test('getRouteMeta returns Neha portrait preview image and route-specific URL on every page', () => {
+  const origin = 'https://neha-portfolio.example.com';
+  const expectedImg = `${origin}${NEHA_SHARE_IMAGE_PATH}`;
+
+  for (const path of ['/', '/about', '/projects', '/gallery', '/blog', '/contact', '/admin']) {
+    const meta = getRouteMeta(path, origin, PROJECTS, BLOG_POSTS);
+    assert.equal(meta.imageUrl, expectedImg);
+    assert.equal(meta.url, `${origin}${path}`);
+    assert.ok(meta.title.includes('Neha Yadav'));
+  }
+
+  const projectMeta = getRouteMeta(
+    `/projects/${PROJECTS[0].slug}`,
+    origin,
+    PROJECTS,
+    BLOG_POSTS,
+  );
+  assert.equal(projectMeta.imageUrl, expectedImg);
+  assert.ok(projectMeta.title.includes(PROJECTS[0].title));
+
+  const blogMeta = getRouteMeta(
+    `/blog/${BLOG_POSTS[0].slug}`,
+    origin,
+    PROJECTS,
+    BLOG_POSTS,
+  );
+  assert.equal(blogMeta.imageUrl, expectedImg);
+  assert.equal(blogMeta.ogType, 'article');
+  assert.ok(blogMeta.title.includes(BLOG_POSTS[0].title));
+});
+
+test('resolveRequestOrigin and injectMetaTags produce safe absolute OG tags', () => {
+  assert.equal(
+    resolveRequestOrigin({
+      forwardedProto: 'https',
+      forwardedHost: 'my-portfolio.run.app',
+      host: 'localhost:3000',
+      protocol: 'http',
+    }),
+    'https://my-portfolio.run.app',
+  );
+  assert.equal(
+    resolveRequestOrigin({
+      appUrl: 'https://studio.example.com/some/path',
+      host: 'localhost:3000',
+      protocol: 'http',
+    }),
+    'https://studio.example.com',
+  );
+
+  const sampleHtml = `<!doctype html><html><head><title>Old</title><script type="application/ld+json">{"@type":"Person","name":"Neha Yadav"}</script></head><body></body></html>`;
+  const injected = injectMetaTags(sampleHtml, {
+    title: 'Project "Quote" & <Tag>',
+    description: 'Testing "safe" attribute escaping.',
+    url: 'https://studio.example.com/projects',
+    imageUrl: 'https://studio.example.com/og-neha-preview.jpg',
+    imageAlt: 'Neha Yadav — Graphic Designer Portrait',
+    ogType: 'website',
+  });
+
+  assert.ok(injected.includes('<title>Project &quot;Quote&quot; &amp; &lt;Tag&gt;</title>') === false);
+  assert.ok(injected.includes('<title>Project "Quote" &amp; &lt;Tag&gt;</title>'));
+  assert.ok(injected.includes('property="og:image" content="https://studio.example.com/og-neha-preview.jpg"'));
+  assert.ok(injected.includes('property="og:image:secure_url" content="https://studio.example.com/og-neha-preview.jpg"'));
+  assert.ok(injected.includes('name="twitter:image" content="https://studio.example.com/og-neha-preview.jpg"'));
+  assert.ok(injected.includes('property="og:title" content="Project &quot;Quote&quot; &amp; &lt;Tag&gt;"'));
+});
+

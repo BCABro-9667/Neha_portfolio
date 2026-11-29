@@ -14,6 +14,7 @@ import {
   PROJECTS,
 } from './data/portfolioData';
 import { parseRoute, routeToPath } from './utils/portfolio';
+import { getRouteMeta } from './utils/seo';
 import { CustomCursor } from './components/CustomCursor';
 import { PageLoader } from './components/PageLoader';
 import { PageTransition } from './components/PageTransition';
@@ -29,27 +30,28 @@ import { BlogPostPage } from './pages/BlogPostPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 
-function getPageTitle(route: AppRoute): string {
-  switch (route.page) {
-    case 'home':
-      return 'Neha Yadav | Graphic Designer';
-    case 'about':
-      return 'About | Neha Yadav';
-    case 'projects':
-      return 'Selected Work | Neha Yadav';
-    case 'project-detail':
-      return 'Case Study | Neha Yadav';
-    case 'gallery':
-      return 'Gallery | Neha Yadav';
-    case 'blog':
-      return 'Thoughts & Notes | Neha Yadav';
-    case 'blog-post':
-      return 'Article | Neha Yadav';
-    case 'contact':
-      return 'Contact | Neha Yadav';
-    case 'admin':
-      return 'Admin Panel | Neha Yadav';
+function syncHeadMetaTag(attr: 'name' | 'property', key: string, content: string): void {
+  const existing = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  if (existing) {
+    existing.content = content;
+    return;
   }
+  const meta = document.createElement('meta');
+  meta.setAttribute(attr, key);
+  meta.content = content;
+  document.head.appendChild(meta);
+}
+
+function syncCanonicalHref(href: string): void {
+  const existing = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (existing) {
+    existing.href = href;
+    return;
+  }
+  const link = document.createElement('link');
+  link.rel = 'canonical';
+  link.href = href;
+  document.head.appendChild(link);
 }
 
 export default function App() {
@@ -94,8 +96,22 @@ export default function App() {
   }, [isDark]);
 
   useEffect(() => {
-    document.title = getPageTitle(route);
-  }, [route]);
+    const pathname = routeToPath(route);
+    const meta = getRouteMeta(pathname, window.location.origin, projects, blogPosts);
+    document.title = meta.title;
+    syncCanonicalHref(meta.url);
+    syncHeadMetaTag('name', 'description', meta.description);
+    syncHeadMetaTag('property', 'og:type', meta.ogType);
+    syncHeadMetaTag('property', 'og:title', meta.title);
+    syncHeadMetaTag('property', 'og:description', meta.description);
+    syncHeadMetaTag('property', 'og:url', meta.url);
+    syncHeadMetaTag('property', 'og:image', meta.imageUrl);
+    syncHeadMetaTag('property', 'og:image:alt', meta.imageAlt);
+    syncHeadMetaTag('name', 'twitter:title', meta.title);
+    syncHeadMetaTag('name', 'twitter:description', meta.description);
+    syncHeadMetaTag('name', 'twitter:image', meta.imageUrl);
+    syncHeadMetaTag('name', 'twitter:image:alt', meta.imageAlt);
+  }, [route, projects, blogPosts]);
 
   useEffect(() => {
     const onPopState = () => {
