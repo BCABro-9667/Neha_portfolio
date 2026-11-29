@@ -94,6 +94,33 @@ class PortfolioStore {
     const academicsCol = db.collection<AcademicMilestone>('academics');
     if ((await academicsCol.countDocuments()) === 0) {
       await academicsCol.insertMany(structuredClone(ACADEMIC_JOURNEY));
+    } else {
+      const bcaSeed = ACADEMIC_JOURNEY.find((a) => a.id === 'acad-bca');
+      if (bcaSeed) {
+        await academicsCol.updateOne(
+          { id: 'acad-bca', institution: 'Maharshi Dayanand University' },
+          {
+            $set: {
+              institution: bcaSeed.institution,
+              period: bcaSeed.period,
+              scoreOrFocus: bcaSeed.scoreOrFocus,
+            },
+          },
+        );
+      }
+      const mcaSeed = ACADEMIC_JOURNEY.find((a) => a.id === 'acad-mca');
+      if (mcaSeed) {
+        await academicsCol.updateOne(
+          { id: 'acad-mca', institution: 'Guru Gobind Singh Indraprastha University' },
+          {
+            $set: {
+              institution: mcaSeed.institution,
+              period: mcaSeed.period,
+              scoreOrFocus: mcaSeed.scoreOrFocus,
+            },
+          },
+        );
+      }
     }
   }
 

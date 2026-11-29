@@ -285,7 +285,7 @@ export function ContactPage() {
                       setValues((prev) => ({ ...prev, name: e.target.value }));
                       if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                     }}
-                    placeholder="Aarav Mehta"
+                    placeholder="Name"
                     className="mt-2 w-full border-b border-[var(--border)] bg-transparent py-3 text-base text-[var(--text)] placeholder:text-[var(--muted)]/55 focus:border-[#FF5A36] focus:outline-none transition-colors"
                   />
                   {errors.name && (
@@ -310,7 +310,7 @@ export function ContactPage() {
                       setValues((prev) => ({ ...prev, email: e.target.value }));
                       if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                     }}
-                    placeholder="aarav@company.com"
+                    placeholder="example@mail.com"
                     className="mt-2 w-full border-b border-[var(--border)] bg-transparent py-3 text-base text-[var(--text)] placeholder:text-[var(--muted)]/55 focus:border-[#FF5A36] focus:outline-none transition-colors"
                   />
                   {errors.email && (

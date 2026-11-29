@@ -17,7 +17,7 @@ export const DESIGNER_PROFILE = {
   aboutBio:
     "I'm a graphic designer who believes good design is simple, honest and memorable. Over the past five years, I've helped independent studios, consumer brands, and cultural institutions find their voice through thoughtful typography, tactile packaging, and purposeful layout systems.",
   socials: [
-    { label: 'Instagram', href: 'https://instagram.com' },
+    { label: 'Instagram', href: 'https://www.instagram.com/nehaayadav.__?bqrl=NWU1bTRtdnhlbTEy' },
     { label: 'Behance', href: 'https://behance.net' },
     { label: 'LinkedIn', href: 'https://linkedin.com' },
     { label: 'Dribbble', href: 'https://dribbble.com' },
@@ -70,19 +70,19 @@ export const TESTIMONIALS = [
   {
     quote:
       'Neha stripped away years of visual clutter from our skincare line. Within three months of relaunching with her packaging and identity system, retail sell-through jumped 42%.',
-    author: 'MEERA KAPOOR',
+    author: 'AVDHESH KUMAR',
     role: 'Founder, Aurora Botanica',
   },
   {
     quote:
       'Her sensitivity to rhythm, whitespace, and typography is rare. Every poster and monograph spread she delivered felt both timeless and unmistakably current.',
-    author: 'LUKAS WEBER',
+    author: 'AYUSH SAINI',
     role: 'Curator, Kunst & Grafik Zürich',
   },
   {
     quote:
       'Working with Neha feels calm and decisive. She translated a messy coffee roaster brief into tactile tins and pouches that customers keep on their shelves long after the beans are gone.',
-    author: 'ROHAN DESHMUKH',
+    author: 'YATIN YADAV',
     role: 'Co-Founder, Origins & Solstice',
   },
 ];
@@ -200,8 +200,8 @@ export const ACADEMIC_JOURNEY: AcademicMilestone[] = [
     id: 'acad-bca',
     stage: 'BCA',
     degree: 'Bachelor of Computer Applications',
-    institution: 'Maharshi Dayanand University',
-    period: '2018 — 2021',
+    institution: 'SGT University',
+    period: '2022 — 2025',
     scoreOrFocus: 'Computer Graphics, UI & Web Systems',
     description:
       'Mastered algorithmic design fundamentals, responsive web architecture, vector mathematics, and interactive typography.',
@@ -211,9 +211,9 @@ export const ACADEMIC_JOURNEY: AcademicMilestone[] = [
     id: 'acad-mca',
     stage: 'MCA',
     degree: 'Master of Computer Applications',
-    institution: 'Guru Gobind Singh Indraprastha University',
-    period: '2021 — 2023',
-    scoreOrFocus: 'Human-Computer Interaction & Visual Systems',
+    institution: 'DPG Degree College',
+    period: '2025 — 2027',
+    scoreOrFocus: 'Computer Application & Visual Systems',
     description:
       'Focused graduate coursework on design systems, motion choreography, and bridging tactile brand craft with modern software.',
     order: 4,
@@ -225,16 +225,22 @@ export const FUN_FACTS = [
     label: 'Paper Obsession',
     value: '140+ Swatch Books',
     detail: 'I keep an archive of uncoated cotton, recycled kraft, and Japanese textured papers on my studio shelf.',
+    image: '/src/assets/images/project_kora_packaging_1795938260091.jpg',
+    imageAlt: 'Tactile packaging and uncoated paper material study',
   },
   {
     label: 'Daily Ritual',
     value: 'Morning Grid Sketches',
     detail: 'Every identity begins in a dot-grid A5 notebook with a 0.5mm fineliner before touching a Bezier curve.',
+    image: '/src/assets/images/gallery_botanical_print_1795938260993.jpg',
+    imageAlt: 'Botanical risograph print and sketchbook form study',
   },
   {
     label: 'Typography Nerd',
     value: 'Kerning Detective',
     detail: 'I notice uneven letterspacing on restaurant menus and street signage from across the road.',
+    image: '/src/assets/images/project_nava_editorial_1795938261285.jpg',
+    imageAlt: 'Swiss typographic poster layout and editorial grid',
   },
 ];
 

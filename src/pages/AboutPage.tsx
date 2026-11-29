@@ -19,14 +19,55 @@ interface AboutPageProps {
   academics?: AcademicMilestone[];
 }
 
+function SocialIcon({ label }: { label: string }) {
+  switch (label.toLowerCase()) {
+    case 'instagram':
+      return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+        </svg>
+      );
+    case 'linkedin':
+      return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+          <rect x="2" y="9" width="4" height="12" />
+          <circle cx="4" cy="4" r="2" />
+        </svg>
+      );
+    case 'dribbble':
+      return (
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M19.13 5.09C15.22 9.14 10 10.44 2.25 10.94" />
+          <path d="M21.75 12.84c-6.62-1.41-12.14 1-16.38 6.32" />
+          <path d="M8.56 2.75c4.37 6 6 9.42 8 17.72" />
+        </svg>
+      );
+    default:
+      // Behance glyph
+      return (
+        <span className="font-mono-code text-[11px] font-bold leading-none tracking-tight" aria-hidden="true">
+          Bē
+        </span>
+      );
+  }
+}
+
 function TiltCard({
   label,
   value,
   detail,
+  image,
+  imageAlt,
 }: {
   label: string;
   value: string;
   detail: string;
+  image?: string;
+  imageAlt?: string;
 }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
@@ -46,12 +87,21 @@ function TiltCard({
         transform: `perspective(800px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
         transition: tilt.rx === 0 && tilt.ry === 0 ? 'transform 350ms cubic-bezier(0.16,1,0.3,1)' : 'transform 60ms linear',
       }}
-      className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-7"
+      className="group rounded-[20px] border border-[var(--border)] bg-[var(--surface)] p-6"
     >
+      {image && (
+        <div className="mb-5 aspect-[16/10] w-full overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--bg)]">
+          <img
+            src={image}
+            alt={imageAlt ?? value}
+            className="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+          />
+        </div>
+      )}
       <p className="font-mono-code text-xs uppercase tracking-[0.16em] text-[var(--muted)]">
         {label}
       </p>
-      <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight text-[var(--text)]">
+      <h3 className="mt-2.5 font-display text-2xl font-semibold tracking-tight text-[var(--text)]">
         {value}
       </h3>
       <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{detail}</p>
@@ -143,6 +193,23 @@ export function AboutPage({ onNavigate, academics = ACADEMIC_JOURNEY }: AboutPag
             <p className="mt-8 max-w-2xl text-xl leading-relaxed text-[var(--text)] md:text-2xl">
               {DESIGNER_PROFILE.aboutBio}
             </p>
+
+            {/* Social Links */}
+            <div className="mt-7 flex flex-wrap items-center gap-3" aria-label="Social media profiles">
+              {DESIGNER_PROFILE.socials.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={social.label}
+                  className="group inline-flex items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text)] transition-colors hover:border-[#FF5A36] hover:bg-[#FF5A36] hover:text-[#111111]"
+                >
+                  <SocialIcon label={social.label} />
+                  <span>{social.label}</span>
+                </a>
+              ))}
+            </div>
           </div>
 
           <div className="mt-10 flex flex-wrap items-center gap-4 border-t border-[var(--border)] pt-8">

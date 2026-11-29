@@ -205,34 +205,59 @@ export function HomePage({ onNavigate, projects = PROJECTS }: HomePageProps) {
         </motion.div>
 
         <div className="relative z-10 mx-auto w-full max-w-[1440px]">
-          <p className="font-mono-code text-xs uppercase tracking-[0.18em] text-[var(--muted)]">
-            {DESIGNER_PROFILE.tagline}
-          </p>
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-7">
+              <p className="font-mono-code text-xs uppercase tracking-[0.18em] text-[var(--muted)]">
+                {DESIGNER_PROFILE.tagline}
+              </p>
 
-          <h1 className="mt-6 max-w-6xl font-display text-[clamp(48px,8.5vw,136px)] font-semibold leading-[0.94] tracking-[-0.03em] text-[var(--text)] text-balance">
-            {heroLines.map((line, i) => (
-              <span key={line} className="block overflow-hidden pb-1">
-                <motion.span
-                  initial={{ y: '100%', opacity: 0 }}
-                  animate={{ y: '0%', opacity: 1 }}
-                  transition={{
-                    duration: 0.72,
-                    delay: i * 0.08,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  className="block"
-                >
-                  {i === 2 ? (
-                    <>
-                      <span className="font-editorial italic font-normal text-[#FF5A36]">remember.</span>
-                    </>
-                  ) : (
-                    line
-                  )}
-                </motion.span>
-              </span>
-            ))}
-          </h1>
+              <h1 className="mt-6 max-w-4xl font-display text-[clamp(42px,6.6vw,108px)] font-semibold leading-[0.94] tracking-[-0.03em] text-[var(--text)] text-balance">
+                {heroLines.map((line, i) => (
+                  <span key={line} className="block overflow-hidden pb-1">
+                    <motion.span
+                      initial={{ y: '100%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      transition={{
+                        duration: 0.72,
+                        delay: i * 0.08,
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                      className="block"
+                    >
+                      {i === 2 ? (
+                        <span className="font-editorial italic font-normal text-[#FF5A36]">remember.</span>
+                      ) : (
+                        line
+                      )}
+                    </motion.span>
+                  </span>
+                ))}
+              </h1>
+            </div>
+
+            {/* Floating Editorial Portrait */}
+            <motion.div
+              initial={{ opacity: 0, y: 24, rotate: 2 }}
+              animate={{ opacity: 1, y: 0, rotate: 1.5 }}
+              transition={{ duration: 0.85, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              style={{ y: shapeY2 }}
+              className="lg:col-span-5 flex justify-start lg:justify-end"
+            >
+              <div className="animate-float-slow w-72 sm:w-80 lg:w-[370px] xl:w-[410px] rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-2xl">
+                <div className="aspect-[4/5] w-full overflow-hidden rounded-[18px]">
+                  <img
+                    src={DESIGNER_PROFILE.portraitImage}
+                    alt="Neha Yadav at her creative desk"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+                <div className="mt-3 flex items-center justify-between px-1.5 pb-0.5 font-mono-code text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
+                  <span>{DESIGNER_PROFILE.name}</span>
+                  <span className="text-[#D63E1C] dark:text-[#FF785A]">New Delhi</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </div>
 
         <div className="relative z-10 mx-auto mt-14 flex w-full max-w-[1440px] flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
