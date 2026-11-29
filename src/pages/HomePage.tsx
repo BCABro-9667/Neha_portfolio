@@ -241,7 +241,7 @@ export function HomePage({ onNavigate, projects = PROJECTS }: HomePageProps) {
               animate={{ opacity: 1, y: 0, rotate: 1.5 }}
               transition={{ duration: 0.85, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
               style={{ y: shapeY2 }}
-              className="lg:col-span-5 flex justify-start lg:justify-end"
+              className="lg:col-span-5 flex justify-center lg:justify-end"
             >
               <div className="animate-float-slow w-72 sm:w-80 lg:w-[370px] xl:w-[410px] rounded-[24px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-2xl">
                 <div className="aspect-[4/5] w-full overflow-hidden rounded-[18px]">
